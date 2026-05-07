@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Login — UBID Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0B1220;--s1:#111C2E;--s2:#172034;--s3:#1E2A40;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+  --text:#E8EDF8;--text2:#8B9CBD;--text3:#5A6A88;
+  --accent:#FF6B35;--accent2:#FF4500;
+  --green:#22C55E;--blue:#3B9EFF;--red:#FF4D6D;--amber:#F5A623;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  min-height:100vh;
+}
+
+/* background glow */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 20%, rgba(255,107,53,.12) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 60% at 90% 80%, rgba(59,158,255,.08) 0%,transparent 60%);
+}
+/* grid */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+/* ── LAYOUT ── */
+.wrap{
+  position:relative;z-index:1;
+  display:flex;
+  width:100%;
+  min-height:100vh;
+}
+
+/* ── LEFT PANEL ── */
+.left{
+  flex:0 0 420px;
+  background:linear-gradient(160deg,rgba(255,107,53,.14) 0%,rgba(11,18,32,.98) 55%);
+  border-right:1px solid var(--border);
+  padding:48px 44px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+}
+.left .glow-top{
+  position:absolute;top:-80px;right:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,107,53,.22),transparent 70%);
+  filter:blur(40px);pointer-events:none;
+}
+.left .glow-bot{
+  position:absolute;bottom:-60px;left:-60px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,158,255,.12),transparent 70%);
+  filter:blur(30px);pointer-events:none;
+}
+
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:50px;}
+.brand-icon{
+  width:48px;height:48px;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;
+  box-shadow:0 0 30px rgba(255,107,53,.4);
+}
+.brand-name{font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:-.02em;}
+.brand-name span{color:var(--accent);}
+.brand-sub{font-size:.72rem;color:var(--text3);margin-top:3px;letter-spacing:.02em;}
+
+.hero-title{
+  font-family:'Sora',sans-serif;
+  font-size:2rem;font-weight:800;
+  line-height:1.2;letter-spacing:-.03em;
+  margin-bottom:14px;
+}
+.hero-title span{color:var(--accent);}
+.hero-sub{font-size:.9rem;color:var(--text2);line-height:1.65;margin-bottom:36px;}
+
+.features{display:flex;flex-direction:column;gap:10px;}
+.feat{
+  display:flex;align-items:flex-start;gap:12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px 14px;
+}
+.feat-icon{
+  width:28px;height:28px;border-radius:7px;
+  background:rgba(255,107,53,.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;flex-shrink:0;
+}
+.feat-title{font-size:.82rem;font-weight:600;color:var(--text);}
+.feat-sub{font-size:.72rem;color:var(--text3);margin-top:2px;}
+
+.left-footer{font-size:.68rem;color:var(--text3);}
+
+/* ── RIGHT PANEL ── */
+.right{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px;
+  overflow-y:auto;
+}
+.form-box{
+  width:100%;
+  max-width:420px;
+}
+
+.form-title{
+  font-family:'Sora',sans-serif;
+  font-size:1.6rem;font-weight:800;
+  letter-spacing:-.03em;margin-bottom:4px;
+}
+.form-sub{font-size:.86rem;color:var(--text3);margin-bottom:28px;}
+
+/* alert */
+.alert{
+  border-radius:9px;padding:11px 14px;
+  font-size:.83rem;margin-bottom:18px;
+  display:flex;align-items:center;gap:9px;
+  display:none;
+}
+.alert.show{display:flex;}
+.alert-error{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.25);color:var(--red);}
+.alert-success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--green);}
+
+/* demo box */
+.demo-box{
+  background:rgba(255,107,53,.07);
+  border:1px solid rgba(255,107,53,.2);
+  border-radius:10px;padding:14px;
+  margin-bottom:22px;
+}
+.demo-label{
+  font-size:.68rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:10px;
+  display:flex;align-items:center;gap:6px;
+}
+.demo-accounts{display:flex;flex-direction:column;gap:6px;}
+.demo-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:7px;padding:8px 11px;cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.demo-row:hover{background:rgba(255,255,255,.08);border-color:var(--border2);}
+.demo-email{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text2);}
+.demo-role{font-size:.64rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-top:2px;}
+.role-admin{color:var(--accent);}
+.role-reviewer{color:var(--blue);}
+.role-viewer{color:var(--green);}
+.demo-hint{font-size:.65rem;color:var(--text3);}
+
+/* form fields */
+.fgroup{margin-bottom:16px;}
+.flabel{display:block;font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:6px;}
+.finput-wrap{position:relative;}
+.finput-icon{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  font-size:.9rem;color:var(--text3);pointer-events:none;
+}
+.finput{
+  width:100%;
+  background:rgba(255,255,255,.05);
+  border:1.5px solid var(--border);
+  border-radius:9px;
+  padding:11px 12px 11px 38px;
+  font-size:.92rem;color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  outline:none;
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+.finput:focus{
+  border-color:var(--accent);
+  background:rgba(255,107,53,.06);
+  box-shadow:0 0 0 3px rgba(255,107,53,.12);
+}
+.finput::placeholder{color:var(--text3);}
+.pw-btn{
+  position:absolute;right:11px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;
+  font-size:.9rem;color:var(--text3);
+  transition:color .15s;padding:4px;
+}
+.pw-btn:hover{color:var(--text2);}
+
+/* submit */
+.submit{
+  width:100%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;border-radius:10px;
+  padding:13px;
+  font-family:'Sora',sans-serif;
+  font-size:.92rem;font-weight:700;
+  cursor:pointer;letter-spacing:.01em;
+  transition:all .2s var(--ease);
+  box-shadow:0 4px 20px rgba(255,107,53,.3);
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  margin-top:6px;
+}
+.submit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,107,53,.45);}
+.submit:active:not(:disabled){transform:translateY(0);}
+.submit:disabled{opacity:.55;cursor:not-allowed;}
+
+/* spinner */
+.spinner{
+  width:16px;height:16px;
+  border:2.5px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .7s linear infinite;
+  display:none;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* role pills */
+.roles-bar{
+  margin-top:22px;padding-top:18px;
+  border-top:1px solid var(--border);
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+}
+.roles-label{font-size:.72rem;color:var(--text3);}
+.rpill{
+  font-size:.65rem;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;
+}
+.rp-admin   {background:rgba(255,107,53,.12);color:var(--accent);border:1px solid rgba(255,107,53,.25);}
+.rp-reviewer{background:rgba(59,158,255,.12);color:var(--blue);  border:1px solid rgba(59,158,255,.25);}
+.rp-viewer  {background:rgba(34,197,94,.12); color:var(--green);  border:1px solid rgba(34,197,94,.25);}
+
+/* responsive */
+@media(max-width:720px){
+  .left{display:none;}
+  .right{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div class="glow-top"></div>
+    <div class="glow-bot"></div>
+
+    <div>
+      <div class="brand">
+        <div class="brand-icon">🏛</div>
+        <div>
+          <div class="brand-name">UBID <span>Platform</span></div>
+          <div class="brand-sub">Karnataka Commerce &amp; Industry</div>
+        </div>
+      </div>
+
+      <div class="hero-title">
+        Unified <span>Business</span><br/>
+        Intelligence
+      </div>
+      <div class="hero-sub">
+        Entity resolution across 40+ State department systems.
+        Every business identified, linked, and classified.
+      </div>
+
+      <div class="features">
+        <div class="feat">
+          <div class="feat-icon">⬡</div>
+          <div>
+            <div class="feat-title">UBID Registry</div>
+            <div class="feat-sub">One unique ID across all departments</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">⚑</div>
+          <div>
+            <div class="feat-title">Human Review Workflow</div>
+            <div class="feat-sub">Ambiguous matches reviewed, never silently merged</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">◎</div>
+          <div>
+            <div class="feat-title">Activity Intelligence</div>
+            <div class="feat-sub">Active / Dormant / Closed from live event streams</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="left-footer">
+      Government of Karnataka &nbsp;·&nbsp; Commerce &amp; Industry &nbsp;·&nbsp; Confidential
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="form-box">
+
+      <div class="form-title">Sign in</div>
+      <div class="form-sub">Access the UBID Platform portal</div>
+
+      <!-- Alerts -->
+      <div class="alert alert-error" id="err-box">
+        <span>⚠</span><span id="err-msg">Invalid credentials</span>
+      </div>
+      <div class="alert alert-success" id="ok-box">
+        <span>✓</span><span>Login successful — redirecting…</span>
+      </div>
+
+      <!-- Demo credentials -->
+      <div class="demo-box">
+        <div class="demo-label">🔑 Demo accounts — click to fill</div>
+        <div class="demo-accounts">
+          <div class="demo-row" onclick="fill('admin@karnataka.gov.in','Admin@1234')">
+            <div>
+              <div class="demo-email">admin@karnataka.gov.in</div>
+              <div class="demo-role role-admin">Admin — full access</div>
+            </div>
+            <div class="demo-hint">↑ fill</div>
+          </div>
+          <div class="demo-row" onclick="fill('reviewer@karnataka.gov.in','Review@1234')">
+            <div>
+              <div class="demo-email">reviewer@karnataka.gov.in</div>
+              <div class="demo-role role-reviewer">Reviewer — approve merges</div>
+            </div>
+            <div class="demo-hint">↑ fill</div>
+          </div>
+          <div class="demo-row" onclick="fill('viewer@karnataka.gov.in','Viewer@1234')">
+            <div>
+              <div class="demo-email">viewer@karnataka.gov.in</div>
+              <div class="demo-role role-viewer">Viewer — read-only</div>
+            </div>
+            <div class="demo-hint">↑ fill</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form id="form" onsubmit="doLogin(event)" novalidate>
+        <div class="fgroup">
+          <label class="flabel" for="email">Email address</label>
+          <div class="finput-wrap">
+            <span class="finput-icon">✉</span>
+            <input class="finput" type="email" id="email"
+              placeholder="you@karnataka.gov.in"
+              autocomplete="email" required/>
+          </div>
+        </div>
+
+        <div class="fgroup">
+          <label class="flabel" for="pw">Password</label>
+          <div class="finput-wrap">
+            <span class="finput-icon">🔒</span>
+            <input class="finput" type="password" id="pw"
+              placeholder="Enter your password"
+              autocomplete="current-password" required/>
+            <button type="button" class="pw-btn" id="pw-toggle" onclick="togglePw()">👁</button>
+          </div>
+        </div>
+
+        <button class="submit" type="submit" id="submit-btn">
+          <div class="spinner" id="spin"></div>
+          <span id="btn-label">Sign in to UBID Platform</span>
+        </button>
+      </form>
+
+      <div class="roles-bar">
+        <span class="roles-label">Roles:</span>
+        <span class="rpill rp-admin">Admin</span>
+        <span class="rpill rp-reviewer">Reviewer</span>
+        <span class="rpill rp-viewer">Viewer</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────────
+function fill(email, password) {
+  document.getElementById('email').value = email;
+  document.getElementById('pw').value    = password;
+  hideAlerts();
+}
+
+function togglePw() {
+  const pw  = document.getElementById('pw');
+  const btn = document.getElementById('pw-toggle');
+  if (pw.type === 'password') { pw.type = 'text';     btn.textContent = '🙈'; }
+  else                        { pw.type = 'password'; btn.textContent = '👁';  }
+}
+
+function showErr(msg) {
+  document.getElementById('err-msg').textContent = msg;
+  document.getElementById('err-box').style.display = 'flex';
+  document.getElementById('ok-box').style.display  = 'none';
+}
+function showOk() {
+  document.getElementById('ok-box').style.display  = 'flex';
+  document.getElementById('err-box').style.display = 'none';
+}
+function hideAlerts() {
+  document.getElementById('err-box').style.display = 'none';
+  document.getElementById('ok-box').style.display  = 'none';
+}
+
+function setLoading(on) {
+  document.getElementById('submit-btn').disabled      = on;
+  document.getElementById('spin').style.display       = on ? 'block' : 'none';
+  document.getElementById('btn-label').textContent    = on ? 'Signing in…' : 'Sign in to UBID Platform';
+}
+
+// ── Login ────────────────────────────────────────────────────────────────
+async function doLogin(e) {
+  e.preventDefault();
+  hideAlerts();
+
+  const email = document.getElementById('email').value.trim();
+  const pw    = document.getElementById('pw').value;
+
+  if (!email || !pw) {
+    showErr('Please enter your email and password.');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ email: email, password: pw }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showErr(data.error || 'Login failed. Check your credentials.');
+      setLoading(false);
+      return;
+    }
+
+    // Store token + user info
+    localStorage.setItem('ubid_token', data.token);
+    localStorage.setItem('ubid_user',  JSON.stringify(data.user));
+
+    showOk();
+    setTimeout(() => { window.location.href = '/'; }, 800);
+
+  } catch (err) {
+    showErr('Login failed. Please try again.');
+    setLoading(false);
+  }
+}
+
+// ── Auto-redirect if already logged in ───────────────────────────────────
+(async function checkExistingSession() {
+  const token = localStorage.getItem('ubid_token');
+  if (!token) return;
+  try {
+    const res = await fetch('/api/auth/me', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.ok) {
+      window.location.href = '/';
+    } else {
+      // Token invalid — clear it
+      localStorage.removeItem('ubid_token');
+      localStorage.removeItem('ubid_user');
+    }
+  } catch(e) {
+    // Server not reachable — stay on login page
+  }
+})();
+</script>
+</body>
+</html>
