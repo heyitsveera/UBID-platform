@@ -4,7 +4,7 @@ from collections import defaultdict
 from flask import Flask, request, jsonify, send_file, g
 import pathlib
 
-from database import get_conn, init_db
+from database import get_conn
 from synthetic_data import get_all_synthetic_data, get_additional_businesses
 from preprocessor import norm_name, norm_address
 from entity_resolver import resolve, score_pair, _make_ubid
@@ -18,6 +18,13 @@ from auth import (
 )
 
 STATIC = pathlib.Path(__file__).parent / "static"
+
+# ── Auto-init DB when gunicorn imports this module ─────────────────────────
+# This runs whether started via `python run.py` or `gunicorn api:app`
+from database import init_db
+from auth import init_auth_db
+init_db()
+init_auth_db()
 app = Flask(__name__, static_folder=str(STATIC))
 
 def now(): return datetime.datetime.utcnow().isoformat()
